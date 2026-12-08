@@ -196,6 +196,10 @@
       paymentSub.hidden=!state.paymentNavExpanded;
       paymentToggle.setAttribute('aria-expanded',String(state.paymentNavExpanded));
       paymentToggle.querySelector('.payment-nav-caret').textContent=state.paymentNavExpanded?'⌃':'⌄';
+      // จอเตี้ย (iPad แนวนอน) เมนูย่อยกางออกแล้วอยู่ใต้ขอบแถบพอดี — เลื่อนมาให้เห็นเลย ไม่ต้องให้ไปหาเอง
+      if(state.paymentNavExpanded) requestAnimationFrame(()=>{
+        try{ paymentSub.lastElementChild?.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(_){}
+      });
     };
     const moreToggle=$('#mobile-more-toggle'), moreMenu=$('#mobile-more-menu');
     if(moreToggle&&moreMenu) moreToggle.onclick=()=>{
