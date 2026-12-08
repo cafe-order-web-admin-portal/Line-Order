@@ -24,7 +24,7 @@
     db:null, session:null, user:null, staff:null, branches:[], categories:[],
     products:[], branchProducts:[], history:[], customers:[], chatMessages:[], selectedChatUserId:'', optionGroups:[], options:[], optionGroupProducts:[], productOptionLinks:[], branchId:'', page:(['dashboard','products','categories','options','import','history','customers','payment-overview','payment-transactions','payment-settings','payment-recovery'].includes(location.hash.slice(1))?location.hash.slice(1):'dashboard'), selectedOptionProduct:'', customerSearch:'',
     search:'', categoryFilter:'', importRows:[], importFileName:'', importErrors:[],
-    busy:false, paymentRows:[], paymentSettings:null, paymentLoadedBranch:'', paymentSettingsBranch:'', paymentLoadError:'', paymentStatusFilter:'all', paymentSearch:'', paymentLoading:false, paymentExpandedRows:new Set(), paymentRealtimeChannel:null, paymentRefreshTimer:null, paymentNavExpanded:false, paymentRenderSig:''
+    busy:false, paymentRows:[], paymentSettings:null, paymentLoadedBranch:'', paymentSettingsBranch:'', paymentLoadError:'', paymentStatusFilter:'all', paymentSearch:'', paymentLoading:false, paymentExpandedRows:new Set(), paymentRealtimeChannel:null, paymentRefreshTimer:null, paymentNavExpanded:location.hash.slice(1).startsWith('payment-'), paymentRenderSig:''
   };
   const isSuper = () => state.staff?.role === 'super_admin';
   const isManager = () => state.staff?.role === 'manager';
@@ -119,6 +119,21 @@
   function navButton(key,label,ico) {
     return `<button data-page="${key}" class="${state.page===key?'active':''}"><span class="ico">${ico}</span>${label}</button>`;
   }
+  /* เมนูย่อยใต้ QR Payment — เดิมเขียนตายตัวไม่มี class active เลย กดแล้วไม่รู้ว่าอยู่หน้าไหน */
+  const PAY_SUB=[['payment-overview','Dashboard Overview'],['payment-transactions','Transactions'],['payment-settings','Payment Settings'],['payment-recovery','Payment Recovery']];
+  const onPayPage=()=>PAY_SUB.some(([k])=>k===state.page);
+  const payOpen=()=>state.paymentNavExpanded;
+  /* เลื่อนให้เห็น "เฉพาะในแถบเมนู" — scrollIntoView เดิมไปลากหน้าเว็บทั้งหน้าเลื่อนตามด้วย (อาการจอเด้ง) */
+  function navReveal(el) {
+    const nav=document.querySelector('.sidebar .nav');
+    if(!nav||!el||nav.scrollHeight<=nav.clientHeight) return;
+    const a=el.getBoundingClientRect(), n=nav.getBoundingClientRect();
+    if(a.bottom>n.bottom) nav.scrollTop+=a.bottom-n.bottom+8;
+    else if(a.top<n.top) nav.scrollTop-=n.top-a.top+8;
+  }
+  function paySubButtons() {
+    return PAY_SUB.map(([k,label])=>`<button data-page="${k}" class="${state.page===k?'active':''}">${label}</button>`).join('');
+  }
   function mobileIcon(name) {
     const paths = {
       home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -137,6 +152,13 @@
     return `<button type="button" data-page="${key}" class="${state.page===key?'active':''}" ${state.page===key?'aria-current="page"':''}>${mobileIcon(ico)}<span>${label}</span></button>`;
   }
   function renderApp() {
+    /* วาดใหม่ = สร้าง DOM ทั้งก้อนใหม่ แถบเมนูซ้ายกับหน้าเว็บจึงเด้งกลับไปบนสุดทุกครั้ง
+     * พอเมนูย่อย QR Payment อยู่ใต้ขอบแถบ (จอเตี้ย) มันเลยดูเหมือน "กดแล้วเมนูหุบกลับ"
+     * ทั้งที่ state.paymentNavExpanded ยังเป็น true อยู่ — แค่เลื่อนพ้นสายตาไป
+     * จำตำแหน่งเลื่อนไว้ก่อน แล้วคืนให้หลังวาดเสร็จ */
+    const prevNavTop=document.querySelector('.sidebar .nav')?.scrollTop||0;
+    const samePage=state.__drawnPage===state.page;         // หน้าเดิม (โหลดข้อมูลใหม่) → คงตำแหน่งอ่านไว้ · เปลี่ยนหน้า → ขึ้นบนสุดตามปกติ
+    const prevWinTop=samePage?(window.scrollY||0):0;
     const who=state.staff?.staff_name||state.user?.email||'';
     const roleLabel={super_admin:'Super Admin',manager:'Manager',staff:'Staff'}[state.staff?.role]||state.staff?.role;
     const morePages = [];
@@ -160,7 +182,7 @@
             ${state.staff?.role !== 'staff' ? navButton('import','Import ข้อมูล','⇧') : ''}
             ${state.staff?.role !== 'staff' ? navButton('history','ประวัติ Import','◷') : ''}
             ${state.staff?.role !== 'staff' ? navButton('customers','ข้อมูลลูกค้า','♙') : ''}
-            ${state.staff?.role !== 'staff' ? '<div class="side-label">PAYMENT OPERATIONS</div><div class="payment-nav-tree"><button type="button" class="payment-nav-toggle" id="payment-nav-toggle" aria-expanded="'+state.paymentNavExpanded+'"><span class="ico">▣</span><span>QR Payment Transactions</span><span class="payment-nav-caret">'+(state.paymentNavExpanded?'⌃':'⌄')+'</span></button><div class="payment-nav-sub" id="payment-nav-sub" '+(state.paymentNavExpanded?'':'hidden')+'><button data-page="payment-overview">Dashboard Overview</button><button data-page="payment-transactions">Transactions</button><button data-page="payment-settings">Payment Settings</button><button data-page="payment-recovery">Payment Recovery</button></div></div>' : ''}
+            ${state.staff?.role !== 'staff' ? '<div class="side-label">PAYMENT OPERATIONS</div><div class="payment-nav-tree"><button type="button" class="payment-nav-toggle" id="payment-nav-toggle" aria-expanded="'+payOpen()+'"><span class="ico">▣</span><span>QR Payment Transactions</span><span class="payment-nav-caret">'+(payOpen()?'⌃':'⌄')+'</span></button><div class="payment-nav-sub" id="payment-nav-sub" '+(payOpen()?'':'hidden')+'>'+paySubButtons()+'</div></div>' : ''}
           </nav>
           <div class="side-foot">☕ &nbsp; ${esc(activeBranch()?.branch_name||'Café Amazon')}<br><span class="side-foot-meta">Store Management · Supabase</span></div>
         </aside>
@@ -185,8 +207,15 @@
         ${state.staff?.role !== 'staff' ? mobileNavButton('import','Import','upload') : ''}
         <button type="button" id="mobile-more-toggle" class="${moreActive?'active':''}" aria-expanded="false">${mobileIcon('more')}<span>เพิ่มเติม</span></button>
       </nav>`;
+    /* คืนตำแหน่งเลื่อนทันทีหลังวาด ก่อนเบราว์เซอร์จะทันแสดงผล — ไม่งั้นจะเห็นเป็นภาพกระตุก */
+    state.__drawnPage=state.page;
+    const navEl=document.querySelector('.sidebar .nav');
+    if(navEl&&prevNavTop) navEl.scrollTop=prevNavTop;
+    if(prevWinTop) window.scrollTo(0,prevWinTop);
+    if(onPayPage()) navReveal(navEl&&navEl.querySelector('.payment-nav-sub button.active'));
     document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{
       state.page=b.dataset.page;
+      if(onPayPage()) state.paymentNavExpanded=true;   // เข้าหน้าในกลุ่ม Payment = กลุ่มต้องกางค้างไว้
       history.replaceState(null,'',location.pathname+location.search+'#'+state.page);
       renderApp();
     });
@@ -196,10 +225,8 @@
       paymentSub.hidden=!state.paymentNavExpanded;
       paymentToggle.setAttribute('aria-expanded',String(state.paymentNavExpanded));
       paymentToggle.querySelector('.payment-nav-caret').textContent=state.paymentNavExpanded?'⌃':'⌄';
-      // จอเตี้ย (iPad แนวนอน) เมนูย่อยกางออกแล้วอยู่ใต้ขอบแถบพอดี — เลื่อนมาให้เห็นเลย ไม่ต้องให้ไปหาเอง
-      if(state.paymentNavExpanded) requestAnimationFrame(()=>{
-        try{ paymentSub.lastElementChild?.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(_){}
-      });
+      // จอเตี้ย (iPad แนวนอน) เมนูย่อยกางออกแล้วอยู่ใต้ขอบแถบพอดี — เลื่อนมาให้เห็นเลย (เลื่อนแค่ในแถบเมนู)
+      if(state.paymentNavExpanded) requestAnimationFrame(()=>navReveal(paymentSub.lastElementChild));
     };
     const moreToggle=$('#mobile-more-toggle'), moreMenu=$('#mobile-more-menu');
     if(moreToggle&&moreMenu) moreToggle.onclick=()=>{
