@@ -51,3 +51,6 @@
   color: #fff !important;
   box-shadow: inset 3px 0 var(--ca-coral, #ff806e);
 }
+
+/* ปุ่ม "จัดการออเดอร์" ของ Owner ในกรอบ CMS เป็น <button> (ขอตั๋วใหม่จาก CMS) ไม่ใช่ <a> — ให้หน้าตาเหมือนลิงก์เดิม */
+.sidebar .nav button.nav-link-live{background:#ffffff18;border:1px solid #ffffff1f;box-shadow:none;margin:2px 0 4px;font-family:inherit;cursor:pointer}
