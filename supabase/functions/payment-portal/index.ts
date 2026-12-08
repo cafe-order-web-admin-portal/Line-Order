@@ -586,6 +586,13 @@ async function handle(body: Obj, req: Request): Promise<Obj> {
   const branchIdInput = str(body.branch_id, 80);
   const ctx = await requireAdmin(req, branchIdInput || undefined);
 
+  /* การ "แก้" ตั้งค่ารับชำระเงิน (บัญชี/QR ที่เงินเข้า · คีย์ตรวจสลิป · เปิด-ปิดรับเงิน) = เรื่องของเจ้าของร้าน
+     ห้ามกั้นแค่ซ่อนเมนูในหน้าเว็บ เพราะเรียกฟังก์ชันนี้ตรงๆ ได้
+     admin-get-settings ยังเปิดให้ผู้จัดการ เพราะหน้า Transactions/Overview อ่านค่านี้ด้วย
+     และไม่ได้คืนคีย์ตรวจสลิปออกมา (คืนแค่ว่าตั้งไว้แล้วหรือยัง) */
+  const OWNER_ONLY = new Set(["admin-save-settings", "admin-save-slip-verifier", "admin-upload-qr"]);
+  if (OWNER_ONLY.has(action) && ctx.staff.role !== "super_admin") throw new Error("ตั้งค่าการรับชำระเงินได้เฉพาะเจ้าของร้าน (Owner)");
+
   if (action === "admin-upload-qr") {
     const ctx = await requireAdmin(req, str(body.branch_id, 80) || undefined);
     const mime = str(body.mime_type, 80).toLowerCase();
