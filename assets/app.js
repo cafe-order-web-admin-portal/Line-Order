@@ -120,8 +120,12 @@
     return `<button data-page="${key}" class="${state.page===key?'active':''}"><span class="ico">${ico}</span>${label}</button>`;
   }
   /* เมนูย่อยใต้ QR Payment — เดิมเขียนตายตัวไม่มี class active เลย กดแล้วไม่รู้ว่าอยู่หน้าไหน */
-  const PAY_SUB=[['payment-overview','Dashboard Overview'],['payment-transactions','Transactions'],['payment-settings','Payment Settings'],['payment-recovery','Payment Recovery']];
-  const onPayPage=()=>PAY_SUB.some(([k])=>k===state.page);
+  /* ตั้งค่าการรับชำระเงิน = บัญชี/QR ที่เงินเข้า + คีย์ตรวจสลิป → เจ้าของร้านเท่านั้น
+     ฝั่งเซิร์ฟเวอร์กั้นไว้ด้วย (payment-portal OWNER_ONLY) ไม่ได้กั้นแค่ซ่อนเมนู */
+  const PAY_SUB_ALL=[['payment-overview','Dashboard Overview'],['payment-transactions','Transactions'],['payment-settings','Payment Settings','owner'],['payment-recovery','Payment Recovery']];
+  const PAY_SUB_VISIBLE=()=>PAY_SUB_ALL.filter(([,,need])=>need!=='owner'||isSuper());
+  const PAY_SUB=PAY_SUB_ALL;
+  const onPayPage=()=>PAY_SUB_ALL.some(([k])=>k===state.page);
   const payOpen=()=>state.paymentNavExpanded;
   /* เลื่อนให้เห็น "เฉพาะในแถบเมนู" — scrollIntoView เดิมไปลากหน้าเว็บทั้งหน้าเลื่อนตามด้วย (อาการจอเด้ง) */
   function navReveal(el) {
@@ -132,7 +136,7 @@
     else if(a.top<n.top) nav.scrollTop-=n.top-a.top+8;
   }
   function paySubButtons() {
-    return PAY_SUB.map(([k,label])=>`<button data-page="${k}" class="${state.page===k?'active':''}">${label}</button>`).join('');
+    return PAY_SUB_VISIBLE().map(([k,label])=>`<button data-page="${k}" class="${state.page===k?'active':''}">${label}</button>`).join('');
   }
   function mobileIcon(name) {
     const paths = {
@@ -163,7 +167,8 @@
     const roleLabel={super_admin:'Super Admin',manager:'Manager',staff:'Staff'}[state.staff?.role]||state.staff?.role;
     const morePages = [];
     if(isSuper()) morePages.push(['categories','หมวดหมู่','categories'],['options','ตัวเลือกสินค้า','options']);
-    if(state.staff?.role !== 'staff') morePages.push(['history','ประวัติ Import','history'],['customers','ข้อมูลลูกค้า','customers'],['payment-overview','QR Payment Overview','history'],['payment-transactions','Payment Transactions','history'],['payment-settings','Payment Settings','options']);
+    if(state.staff?.role !== 'staff') morePages.push(['history','ประวัติ Import','history'],['customers','ข้อมูลลูกค้า','customers'],['payment-overview','QR Payment Overview','history'],['payment-transactions','Payment Transactions','history']);
+    if(isSuper()) morePages.push(['payment-settings','Payment Settings','options']);
     const moreActive = ['categories','options','history','customers','payment-overview','payment-transactions','payment-settings','payment-recovery'].includes(state.page);
     const mobileMore = morePages.length
       ? morePages.map(([key,label,ico])=>`<button type="button" data-page="${key}">${mobileIcon(ico)}<span>${label}</span></button>`).join('')
@@ -250,7 +255,7 @@
     if(state.page==='customers') return (state.staff?.role!=='staff')?viewCustomers():'<div class="alert">ไม่มีสิทธิ์ดูข้อมูลลูกค้า</div>';
     if(state.page==='payment-overview') return (state.staff?.role!=='staff')?viewPaymentOverview():'<div class="alert">ไม่มีสิทธิ์เข้าถึงข้อมูลการชำระเงิน</div>';
     if(state.page==='payment-transactions') return (state.staff?.role!=='staff')?viewPaymentTransactions():'<div class="alert">ไม่มีสิทธิ์เข้าถึงข้อมูลการชำระเงิน</div>';
-    if(state.page==='payment-settings') return (state.staff?.role!=='staff')?viewPaymentSettings():'<div class="alert">ไม่มีสิทธิ์เข้าถึงข้อมูลการชำระเงิน</div>';
+    if(state.page==='payment-settings') return isSuper()?viewPaymentSettings():'<div class="alert">ตั้งค่าการรับชำระเงินได้เฉพาะเจ้าของร้าน (Owner)</div>';
     if(state.page==='payment-recovery') return (state.staff?.role!=='staff')?viewPaymentRecovery():'<div class="alert">ไม่มีสิทธิ์เข้าถึงข้อมูลการชำระเงิน</div>';
     return '';
   }
