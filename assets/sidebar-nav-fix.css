@@ -1,0 +1,53 @@
+/* แถบเมนูซ้าย: เลื่อนได้ + สีของกลุ่ม QR Payment ให้เข้ากับพื้นเขียวเข้มของธีม
+ *
+ * ปัญหาที่แก้ (เจ้าของร้านเจอบน iPad แนวนอน 8 ธ.ค. 2569):
+ *   กด "QR Payment Transactions" แล้วเมนูย่อยกางออกจริง แต่มองไม่เห็นและเลื่อนลงไปหาไม่ได้
+ *   เพราะธีมตั้ง .sidebar{height:100vh;position:sticky} ไว้ โดยไม่ได้ให้เมนูข้างในเลื่อน
+ *   พอจอสูง ~744px เมนูทั้งแถบสูง 649px + หัวแบรนด์ → ปุ่มสุดท้ายตกไปอยู่ที่ y≈756 คือเลยขอบจอ
+ *   เลื่อนหน้าเว็บก็ไม่ช่วย เพราะแถบซ้ายเป็น sticky ติดอยู่กับจอ
+ *
+ * วิธีแก้: ให้ <nav class="nav"> เป็นส่วนที่เลื่อนได้ ส่วนหัวแบรนด์กับป้ายสาขาด้านล่างอยู่กับที่
+ * ไฟล์แยกตามกติกาใน AGENTS.md (งานใหม่แยกไฟล์) — โหลดต่อท้าย cafe-international-theme.css
+ */
+
+@media (min-width: 951px) {
+  /* flex item ต้องมี min-height:0 ก่อน ไม่งั้นมันไม่ยอมหดให้เล็กกว่าเนื้อหาข้างใน แล้วจะไม่เกิดแถบเลื่อน */
+  .sidebar { min-height: 0; }
+  .sidebar .nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;          /* เลื่อนสุดแล้วไม่ไปลากหน้าเว็บข้างหลังต่อ */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, .28) transparent;
+    padding-right: 5px;
+    margin-right: -5px;                     /* กันแถบเลื่อนเบียดตัวหนังสือ */
+  }
+  .sidebar .nav::-webkit-scrollbar { width: 6px; }
+  .sidebar .nav::-webkit-scrollbar-track { background: transparent; }
+  .sidebar .nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .22); border-radius: 6px; }
+  .sidebar .nav:hover::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .34); }
+}
+
+/* ---- สีของกลุ่ม QR Payment บนพื้นเขียวเข้ม ----
+ * app.css ตั้งสีไว้สำหรับแถบซ้ายพื้นขาว (เขียวอ่อน #eaf5ee / #dff0e5)
+ * ธีมเปลี่ยนแถบซ้ายเป็นเขียวเข้มแล้ว แต่ไม่ได้ตามมาแก้ตรงนี้
+ * ผลคือเมนูย่อยที่เลือกอยู่กลายเป็นปุ่มสีอ่อนโดดออกมา ไม่เหมือนเมนูอื่นในแถบเดียวกัน */
+.sidebar .payment-nav-toggle[aria-expanded="true"] { background: rgba(255, 255, 255, .09); color: #fff; }
+.sidebar .payment-nav-caret { color: #9bc3b0; font-size: 13px; }
+.sidebar .payment-nav-toggle[aria-expanded="true"] .payment-nav-caret { color: #fff; }
+
+/* เส้นแนวตั้งบางๆ บอกว่าเป็นเมนูลูกของ QR Payment */
+.sidebar .payment-nav-sub {
+  padding-left: 10px;
+  margin: 2px 0 2px 13px;
+  border-left: 1px solid rgba(255, 255, 255, .16);
+}
+.sidebar .payment-nav-sub button { color: #c7ded2; }
+.sidebar .payment-nav-sub button:hover { background: rgba(255, 255, 255, .11); color: #fff; }
+/* เลือกอยู่: ใช้ชุดเดียวกับเมนูหลัก (พื้นขาวจางๆ + ขีดส้มด้านซ้าย) ไม่ใช่ปุ่มเขียวอ่อน */
+.sidebar .payment-nav-sub button.active {
+  background: rgba(255, 255, 255, .2) !important;
+  color: #fff !important;
+  box-shadow: inset 3px 0 var(--ca-coral, #ff806e);
+}

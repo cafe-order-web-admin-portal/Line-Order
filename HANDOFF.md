@@ -138,3 +138,31 @@ Updated: 2026-11-25 (รอบ 4 · Claude)
 - Open Web Admin Portal > Payment Settings, upload a known-good PromptPay QR image, press **บันทึก QR**, then reload and verify it persists.
 - Open LIVE ORDERS > **QR Payment** and verify all transaction rows display.
 - Create one new test order, confirm **รอชำระเงิน** appears in LIVE ORDERS, send the transfer slip in LINE OA, and confirm it appears in the payment queue as **รอตรวจสอบสลิป**. Staff must still verify the real bank credit before marking Paid.
+
+---
+
+## 8 ธ.ค. 2569 — เมนูย่อย QR Payment กางออกแล้วมองไม่เห็น (iPad แนวนอน)
+
+**อาการ**: กด "QR Payment Transactions" ในแถบซ้าย ลูกศรเปลี่ยนเป็น ⌃ แล้ว แต่เมนูย่อย
+(Dashboard Overview · Transactions · Payment Settings · Payment Recovery) โผล่มาแค่ตัวแรกครึ่งตัว
+เลื่อนหน้าเว็บก็ไม่ช่วย
+
+**ต้นเหตุ**: `cafe-international-theme.css` ตั้ง `.sidebar{height:100vh;position:sticky;top:0}`
+แต่ไม่มีใครให้ `.nav` ข้างในเลื่อนได้ (`overflow:visible`)
+→ แถบซ้ายสูงเท่าจอพอดีและติดหนึบกับจอ · เนื้อหาเมนูที่ยาวเกินจึงตกใต้ขอบและเข้าไม่ถึงเลย
+
+วัดจริงที่ 1180×744 (iPad แนวนอน): เมนูสูง 649px + หัวแบรนด์ → ปุ่มสุดท้ายอยู่ที่ y≈756 คือเลยขอบจอ 12px
+ที่ 1366×820 ขึ้นไปพอดีจอ จึงไม่เจอบนเครื่องที่จอสูงกว่า — **เป็นบั๊กที่โผล่เฉพาะจอเตี้ย**
+
+**แก้** — ไฟล์ใหม่ `assets/sidebar-nav-fix.css` (โหลดต่อท้ายธีม ใน `index.html` + `orders.html`)
+- `.sidebar .nav{flex:1 1 auto;min-height:0;overflow-y:auto}` — ต้องมี `min-height:0` ด้วย
+  ไม่งั้น flex item ไม่ยอมหดให้เล็กกว่าเนื้อหา แล้วจะไม่เกิดแถบเลื่อน
+- ผลพลอยได้: ป้ายสาขาด้านล่าง (`.side-foot`) กลับมาเห็นแล้ว เดิมโดนดันตกจอไปด้วย
+- `app.js` เพิ่ม `scrollIntoView({block:'nearest'})` ตอนกาง — จอเตี้ยจะเลื่อนมาให้เลย ไม่ต้องหาเอง
+
+**สี** (เจ้าของร้านสั่งให้ดูด้วย): `app.css` ตั้งสีกลุ่ม QR Payment ไว้ตั้งแต่สมัยแถบซ้ายพื้นขาว
+เมนูย่อยที่เลือกอยู่เป็น `#dff0e5` + `!important` → กลายเป็นปุ่มเขียวอ่อนโดดอยู่บนพื้นเขียวเข้ม
+เปลี่ยนให้ใช้ชุดเดียวกับเมนูหลัก (พื้นขาวจาง 20% + ขีดส้ม `--ca-coral`) · ปุ่มหัวข้อมีสีตอนกางออก
+· เมนูย่อยมีเส้นแนวตั้งบอกลำดับชั้น
+
+เทสต์ `side-test.js` 17 เคส × 4 ขนาดจอ — พิสูจน์ย้อนกลับแล้วว่าถ้าไม่โหลดไฟล์แก้ **ตก 15 เคส**
