@@ -27,6 +27,20 @@
     busy:false, paymentRows:[], paymentSettings:null, paymentLoadedBranch:'', paymentSettingsBranch:'', paymentLoadError:'', paymentStatusFilter:'all', paymentSearch:'', paymentLoading:false, paymentExpandedRows:new Set(), paymentRealtimeChannel:null, paymentRefreshTimer:null, paymentNavExpanded:location.hash.slice(1).startsWith('payment-'), paymentRenderSig:''
   };
   const isSuper = () => state.staff?.role === 'super_admin';
+  /* ปุ่มกลับหน้า LIVE ORDERS
+   * Owner/Admin (super_admin) เข้า orders.html ได้ด้วยตั๋ว SSO ใหม่จากหลังร้านเท่านั้น (ใช้ครั้งเดียว) ลิงก์ตรงจะโดนปฏิเสธ
+   * เดิมจึงซ่อนปุ่มนี้ไปเลย — เปิดจากเมนู Live Orders ใน CMS แล้วกดไปหน้าสินค้า จะกลับมาหน้าออเดอร์ไม่ได้
+   * ตอนนี้: อยู่ในกรอบของ CMS → ขอให้ CMS ออกตั๋วใหม่แล้วเปิดให้ (order-link.js รับข้อความ) · เปิดแท็บเดี่ยว → ซ่อนเหมือนเดิม */
+  const inCmsFrame = (()=>{ try { return window.parent !== window; } catch (_) { return true; } })();
+  function liveLink(kind){
+    const inner = kind==='side'
+      ? '<span class="ico">🛒</span><span class="nav-link-copy"><strong>จัดการออเดอร์</strong><small>LIVE ORDERS</small></span><span class="nav-live-pill">LIVE</span>'
+      : mobileIcon('orders')+'<span>ออเดอร์</span>';
+    const cls = kind==='side' ? 'nav-link-live' : 'nav-live';
+    if(!isSuper()) return '<a href="./orders.html" class="'+cls+'" aria-label="เปิดหน้าจัดการออเดอร์">'+inner+'</a>';
+    if(!inCmsFrame) return '';
+    return '<button type="button" class="'+cls+'" data-cms-live aria-label="เปิดหน้าจัดการออเดอร์">'+inner+'</button>';
+  }
   const isManager = () => state.staff?.role === 'manager';
   const activeBranch = () => state.branches.find(b => b.id === state.branchId);
   const branchProductMap = () => new Map(state.branchProducts.map(x => [x.product_id,x]));
@@ -178,7 +192,7 @@
         <aside class="sidebar">
           <div class="brand"><div class="brand-mark sm">A</div><div><h1>Café Amazon</h1><p>Web Admin Portal</p></div></div>
           <nav class="nav">
-            ${state.staff?.role !== 'super_admin' ? '<a href="./orders.html" class="nav-link-live" aria-label="เปิดหน้าจัดการออเดอร์"><span class="ico">🛒</span><span class="nav-link-copy"><strong>จัดการออเดอร์</strong><small>LIVE ORDERS</small></span><span class="nav-live-pill">LIVE</span></a>' : ''}
+            ${liveLink('side')}
             ${navButton('dashboard','ภาพรวม','▦')}
             ${navButton('products','จัดการสินค้า','☕')}
             ${isSuper()?navButton('categories','หมวดหมู่','▤'):''}
@@ -208,7 +222,7 @@
       <nav class="mobile-bottom-nav portal-mobile-nav" aria-label="เมนูหลัก">
         ${mobileNavButton('dashboard','หน้าหลัก','home')}
         ${mobileNavButton('products','สินค้า','products')}
-        ${state.staff?.role !== 'super_admin' ? `<a class="nav-live" href="./orders.html" aria-label="LIVE ORDERS">${mobileIcon('orders')}<span>ออเดอร์</span></a>` : ''}
+        ${liveLink('mobile')}
         ${state.staff?.role !== 'staff' ? mobileNavButton('import','Import','upload') : ''}
         <button type="button" id="mobile-more-toggle" class="${moreActive?'active':''}" aria-expanded="false">${mobileIcon('more')}<span>เพิ่มเติม</span></button>
       </nav>`;
@@ -233,6 +247,7 @@
       // จอเตี้ย (iPad แนวนอน) เมนูย่อยกางออกแล้วอยู่ใต้ขอบแถบพอดี — เลื่อนมาให้เห็นเลย (เลื่อนแค่ในแถบเมนู)
       if(state.paymentNavExpanded) requestAnimationFrame(()=>navReveal(paymentSub.lastElementChild));
     };
+    document.querySelectorAll('[data-cms-live]').forEach(b=>b.onclick=()=>{ try { window.parent.postMessage({source:'line-order',action:'open-orders'},'*'); } catch (_) {} });
     const moreToggle=$('#mobile-more-toggle'), moreMenu=$('#mobile-more-menu');
     if(moreToggle&&moreMenu) moreToggle.onclick=()=>{
       const open=moreMenu.hidden;
