@@ -16,6 +16,11 @@
   .sidebar .nav {
     flex: 1 1 auto;
     min-height: 0;
+    /* .nav เป็น grid — พอยืดเต็มแถบ (flex:1) แถวของ grid จะยืดตามโดยปริยาย (align-content:stretch)
+     * จอ/กรอบสูง เช่นเปิดในกรอบหลังร้าน CMS แบบ "ขยายกรอบ" สูง 1500px → ปุ่มแต่ละปุ่มสูงเป็นร้อย px (เจ้าของร้านเจอ 9 ธ.ค. 2569)
+     * ให้แถวสูงตามเนื้อหา แล้วที่ว่างไปอยู่ด้านล่างแทน */
+    align-content: start;
+    grid-auto-rows: max-content;
     overflow-y: auto;
     overscroll-behavior: contain;          /* เลื่อนสุดแล้วไม่ไปลากหน้าเว็บข้างหลังต่อ */
     scrollbar-width: thin;
