@@ -48,17 +48,13 @@
   const cfg = () => window.CAFE_AMAZON_SUPABASE_CONFIG || {};
 
   function renderLogin(message='') {
+    // เข้าได้ทางหลังร้าน (Staff Portal) อย่างเดียว — ฟอร์มอีเมล/รหัสผ่านปิดแล้ว (assets/portal-only.js)
+    const P = window.CAFE_PORTAL_ONLY;
     $('#app').innerHTML = `
       <main class="login-wrap"><section class="login-card">
         <div class="brand"><div class="brand-mark sm">A</div><div><h1>Café Amazon</h1><p>Web Admin Portal · Product & Data Management</p></div></div>
-        <h2>เข้าสู่ระบบจัดการร้าน</h2><p class="sub">สำหรับผู้ดูแลระบบและผู้จัดการสาขา</p>
-        <div class="field"><label>อีเมล</label><input id="login-email" type="email" autocomplete="username" placeholder="name@example.com"></div>
-        <div class="field"><label>รหัสผ่าน</label><input id="login-password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน Supabase Auth"></div>
-        <p class="err" id="login-error">${esc(message)}</p>
-        <button class="btn primary block" id="login-btn">เข้าสู่ระบบ</button>
+        ${P ? P.body(message) : '<p class="err">กรุณาเข้าผ่าน Staff Portal › Order System</p>'}
       </section></main>`;
-    $('#login-btn').onclick = login;
-    $('#login-password').onkeydown = e => { if(e.key==='Enter') login(); };
   }
 
   function initClient() {

@@ -2,6 +2,11 @@
 
 Updated: 2026-11-25 (รอบ 4 · Claude)
 
+## ปิดฟอร์มอีเมล/รหัสผ่าน — เข้าผ่าน Staff Portal (หลังร้าน) อย่างเดียว (11 ธ.ค. 2569 · Claude Opus)
+- `assets/portal-only.js` (โหลดใน index.html + orders.html ต่อจาก sso.js): หน้าเข้าระบบเหลือปุ่ม "ไปที่ Staff Portal" (`https://centralized-store-management-system.github.io/CMS/`) · `app.js` 1.4.0 `renderLogin` ใช้ข้อความนี้
+- ทางเข้าเดียว: หลังร้าน › Order System → SSO (`sso.js`) — **อย่าใส่ฟอร์มรหัสผ่านกลับ** · บัญชีที่ล็อกอินค้างไว้ใช้ต่อได้จนออกจากระบบ
+- หน้าเว็บอย่างเดียวยังไม่ปิดทางเรียก Supabase Auth ด้วยรหัสผ่านตรงๆ — บัญชี CMS ไม่มีรหัสที่ใครรู้ เหลือบัญชี owner (gmail) ที่ยังมีรหัสผ่าน (รอเจ้าของตัดสินใจ)
+
 ## Current deployment
 - Supabase project: `ytxbnqosenolojifeikf`
 - `payment-portal`: **v22** ACTIVE
