@@ -9,7 +9,7 @@
     return '<h2 style="margin:0 0 6px">เข้าสู่ระบบผ่าน Staff Portal</h2>'
       + '<p class="sub" style="margin:0 0 16px">ระบบนี้เปิดจากหลังร้านเท่านั้น — เข้า Staff Portal แล้วกดเมนู <b>Order System</b> ระบบจะพาเข้ามาให้เอง ไม่ต้องใส่รหัสผ่าน</p>'
       + (msg ? '<p class="err" id="login-error" style="display:block">' + esc(msg) + '</p>' : '<p class="err" id="login-error"></p>')
-      + '<a class="btn primary block" id="portal-go" href="' + PORTAL + '" style="display:block;text-align:center;text-decoration:none">ไปที่ Staff Portal</a>';
+      + '<a class="btn primary block" id="portal-go" href="' + PORTAL + '" target="_top" rel="noopener" style="display:block;text-align:center;text-decoration:none">ไปที่ Staff Portal</a>';   // _top: เปิดในกรอบของหลังร้านแล้วไม่ซ้อนหลังร้านในหลังร้าน (12 ธ.ค. 2569)
   }
   window.CAFE_PORTAL_ONLY = { url: PORTAL, body: body };
   // orders.html: แทนที่ฟอร์มใน #login-panel (โค้ดเดิมยังหา #login-error / #login-btn ได้ จึงคงไว้แบบซ่อน)

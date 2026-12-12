@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>try{if(window.self!==window.top)document.documentElement.classList.add("cms-owner-embedded");}catch(_){document.documentElement.classList.add("cms-owner-embedded");}</script>
 <meta name="theme-color" content="#075b39"><title>Café Amazon | Store Operation Dashboard</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script><script src="./assets/config.js"></script><script src="./assets/sso.js"></script><script src="./assets/portal-only.js?v=1.0.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script><script src="./assets/config.js"></script><script src="./assets/sso.js"></script><script src="./assets/portal-only.js?v=1.0.1"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -684,8 +684,11 @@ async function startSession(session){
  // CMS Owner/Admin are mapped to super_admin. Do not accept a direct password/session
  // visit to LIVE ORDERS; they must arrive through the CMS one-time SSO handoff.
  if(staff.role==='super_admin'){
-  if(!staff.cms_ref||!hasFreshCmsSso())throw new Error('บัญชี Owner/Admin ไม่สามารถเข้า LIVE ORDERS ด้วย URL โดยตรงได้ กรุณาเปิดเมนู LIVE ORDERS จากระบบหลังร้าน (CMS) เพื่อยืนยันสิทธิ์');
-  try{sessionStorage.removeItem(CMS_SSO_VERIFIED_KEY);}catch(_){}
+  // หลักฐานใช้ครั้งเดียว + ผูกกับแท็บนี้ (sessionStorage): โหลดซ้ำในแท็บ/กรอบเดิมหลังเข้าจากหลังร้านแล้วไม่หลุด
+  // แท็บใหม่ที่เปิด URL ตรงยังเข้าไม่ได้เหมือนเดิม (12 ธ.ค. 2569: กรอบใน CMS โหลดซ้ำแล้วขึ้น "เข้าสู่ระบบผ่าน Staff Portal")
+  let tabOk=false;try{tabOk=sessionStorage.getItem('ca_cms_sso_tab_uid')===session.user.id;}catch(_){}
+  if(!staff.cms_ref||!(hasFreshCmsSso()||tabOk))throw new Error('บัญชี Owner/Admin ไม่สามารถเข้า LIVE ORDERS ด้วย URL โดยตรงได้ กรุณาเปิดเมนู LIVE ORDERS จากระบบหลังร้าน (CMS) เพื่อยืนยันสิทธิ์');
+  try{sessionStorage.removeItem(CMS_SSO_VERIFIED_KEY);sessionStorage.setItem('ca_cms_sso_tab_uid',session.user.id);}catch(_){}
  }
  if(!['manager','staff','super_admin'].includes(staff.role))throw new Error('บัญชีนี้ไม่มีสิทธิ์ใช้งาน LIVE ORDERS');
  currentStaff=staff;
@@ -748,7 +751,7 @@ async function fetchPayments(){
  // บางสาขาล่มไม่ควรทำให้ทั้งหน้าว่าง — แสดงเท่าที่ได้ แล้วบอกว่าสาขาไหนมีปัญหา
  return {rows,error:errs.length===res.length?errs.join(' · '):''};
 }
-async function logout(){if(liveChannel){await db.removeChannel(liveChannel);liveChannel=null;}currentStaff=null;currentBranch=null;ordersCache=[];selectedOrderId=null;markersByOrder.clear();if(markerLayer)markerLayer.clearLayers();if(routeLayer)routeLayer.clearLayers();shopMarkers=[];visibleBranches=[];branchFilter='';if(map)map._caFitDone=false;await db.auth.signOut();$('app').classList.add('hidden');$('login-panel').classList.remove('hidden');$('refresh-btn').classList.add('hidden');$('logout-btn').classList.add('hidden');setLive(false,'รอเข้าสู่ระบบ');}
+async function logout(){try{sessionStorage.removeItem('ca_cms_sso_tab_uid');}catch(_){}if(liveChannel){await db.removeChannel(liveChannel);liveChannel=null;}currentStaff=null;currentBranch=null;ordersCache=[];selectedOrderId=null;markersByOrder.clear();if(markerLayer)markerLayer.clearLayers();if(routeLayer)routeLayer.clearLayers();shopMarkers=[];visibleBranches=[];branchFilter='';if(map)map._caFitDone=false;await db.auth.signOut();$('app').classList.add('hidden');$('login-panel').classList.remove('hidden');$('refresh-btn').classList.add('hidden');$('logout-btn').classList.add('hidden');setLive(false,'รอเข้าสู่ระบบ');}
 async function handleSession(session){if(!session){if(currentStaff)await logout();return;}const uid=session.user.id;if(currentStaff?.auth_user_id===uid||bootingUserId===uid)return;bootingUserId=uid;try{await startSession(session);}catch(e){console.error(e);$('login-error').textContent=e.message||'ไม่สามารถตรวจสอบบัญชีพนักงานได้';await db.auth.signOut();$('app').classList.add('hidden');$('login-panel').classList.remove('hidden');}finally{bootingUserId=null;}}
 async function login(){
  const btn=$('login-btn'),errorBox=$('login-error');
