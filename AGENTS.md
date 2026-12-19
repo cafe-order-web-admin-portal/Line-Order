@@ -29,6 +29,10 @@
   - ถ้าเปลี่ยนชื่อฟังก์ชัน / ค่า `order_status` / ชื่อคอลัมน์ `branches` / `staff` / `orders.created_at` ต้องแจ้งให้แก้ `CMS/server/order-link.js` ด้วย
 - Schema `backoffice` และ Storage `backoffice`, `backoffice-public` เป็นของ CMS — ห้ามแตะ
 
+## CMS Connect Claude (19 ธ.ค. 2569 · เจ้าของร้าน)
+- สวิตช์เดียวคุม 2 ระบบ: Owner App ของ CMS › Connections › **CMS Connect Claude** · **Claude ต้องรัน `select private.ai_agent_enabled()` ก่อนแก้/merge/deploy ทุกครั้ง** · false = อ่านอย่างเดียว
+- จดงานทุกชิ้นด้วย `select private.ai_log(kind, title, detail, ref, status)` (ขึ้นหน้าเดียวกับ CMS · ref ของ repo นี้ใช้ `line-order#<เลข>`) · GitHub Actions `ai-switch` ล้ม PR ของ Claude ขณะปิด
+
 ## Supabase
 - Migrations ใช้ชื่อ snake_case ผ่าน `apply_migration`; เก็บสำเนา SQL ใน repo ได้ แต่ฐานข้อมูลจริงคือแหล่งความจริง (`list_migrations`)
 - RPC สร้างออเดอร์: `create_liff_order(..., p_branch_code text)` (เวอร์ชัน 6 อาร์กิวเมนต์เก่ายังอยู่ — fallback สาขา `B0001`)

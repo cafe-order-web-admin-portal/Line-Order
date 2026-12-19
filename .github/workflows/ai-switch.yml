@@ -1,0 +1,19 @@
+# CMS Connect Claude (19 ธ.ค. 2569 · เจ้าของร้าน): สวิตช์เดียวคุม 2 ระบบ (CMS + Line-Order) ที่ Owner App › Connections › CMS Connect Claude
+# ปิดอยู่ = PR ที่มีงานของ Claude (commit มี Claude-Session / Co-Authored-By: Claude) ล้ม merge ไม่ได้
+# อ่านสถานะจาก ai-agent-api?action=status ของ CMS (สาธารณะ ส่งแค่ เปิด/ปิด) · ติดต่อไม่ได้ = ผ่านพร้อมคำเตือน
+name: ai-switch
+on:
+  pull_request:
+jobs:
+  ai-switch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: ตรวจสวิตช์ CMS Connect Claude
+        run: |
+          if ! git log --format='%B' origin/${{ github.base_ref }}..HEAD | grep -qiE 'Claude-Session|Co-Authored-By: Claude'; then echo "ไม่มีงานของ Claude ใน PR นี้"; exit 0; fi
+          s=$(curl -s -m 15 'https://ytxbnqosenolojifeikf.supabase.co/functions/v1/ai-agent-api?action=status' || true)
+          echo "สถานะ: $s"
+          if echo "$s" | grep -q '"enabled":false'; then echo "::error::Owner ปิด CMS Connect Claude อยู่ — งานของ Claude merge ไม่ได้จนกว่าจะเปิด"; exit 1; fi
+          if ! echo "$s" | grep -q '"enabled":true'; then echo "::warning::อ่านสถานะสวิตช์ไม่ได้ — ปล่อยผ่าน"; fi
