@@ -1,0 +1,19 @@
+/* ตัวอักษรเหมือนหลังร้าน CMS (เจ้าของร้านขอ 19 ธ.ค. 2569)
+ * หลังร้านใช้หน้าตาแบบ B (ตั้งค่าที่ CMS › System › Design · ui = "b"):
+ *   เนื้อหา = Anuphan · หัวข้อ/ตัวเลขใหญ่ = Prompt   (ค่าเดียวกับ CMS css/theme-b.css · js/owner-font-sync.js)
+ * ระบบออเดอร์เดิมใช้ IBM Plex Sans Thai เป็นเนื้อหา → ตัวหนังสือดูต่างกันเมื่อสลับไปมาระหว่าง 2 ระบบ
+ * ไฟล์นี้โหลดท้ายสุดเฉพาะหน้าพนักงาน (Web Admin Portal index.html · Live Orders orders.html)
+ *   หน้าลูกค้าใน LINE (cafe-amazon-liff-index · web-order · track-order) ไม่โหลด — หน้าตาแบรนด์ของลูกค้าคงเดิม
+ * หัวข้อที่ใช้ Prompt อยู่แล้วไม่แตะ (หลังร้านก็ใช้ Prompt) · ถ้าหลังร้านเปลี่ยนฟอนต์ ให้แก้ 2 ค่าด้านล่างให้ตรง */
+:root{
+  --cms-font:"Anuphan","IBM Plex Sans Thai","Leelawadee UI","Noto Sans Thai",sans-serif;
+  --cms-display:"Prompt","Anuphan","Leelawadee UI",sans-serif;
+}
+:root body,
+:root body button,:root body input,:root body select,:root body textarea,
+:root .payment-detail-small,
+:root .stat-value small,:root .shop-pin-label small,:root .pin-label,:root .leaflet-popup-content,
+:root .mobile-bottom-nav a,:root .mobile-bottom-nav button,:root .mobile-more-menu button{
+  font-family:var(--cms-font)!important;
+}
+:root body{-webkit-font-smoothing:antialiased}
